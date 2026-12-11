@@ -865,12 +865,18 @@ button,a,[role="button"],label {cursor:pointer}
   margin:clamp(30px,4vw,58px) 0 0;word-break:keep-all}
 .grrr-grow-bottom{position:absolute;bottom:clamp(28px,4.5vw,56px);left:clamp(27px,6.5vw,116px);
   font:700 10px/1.4 'Space Grotesk',Arial,sans-serif;letter-spacing:.15em;color:#657358}
-/* Fade each text block in place as it approaches the upper half of the screen. */
+/* Reveal text from soft focus as it approaches the upper half of the screen. */
 .grrr-scroll-fade {
   opacity: var(--grrr-scroll-opacity, 0);
-  transition: opacity .32s ease-out;
+  filter: blur(var(--grrr-scroll-blur, 9px));
+  translate: 0 var(--grrr-scroll-offset, 22px);
+  transition: opacity .38s ease-out, filter .38s ease-out, translate .5s ease-out;
 }
-.grrr-scroll-fade:focus-within { opacity: 1; }
+.grrr-scroll-fade:focus-within {
+  opacity: 1;
+  filter: none;
+  translate: none;
+}
 @media(max-width:800px){
  .grrr-grow-section{min-height:clamp(560px,77svh,800px)}
  .grrr-grow-topline{padding:32px 7% 0;font-size:9px}
@@ -886,7 +892,7 @@ button,a,[role="button"],label {cursor:pointer}
  .grrr-grow-note{font-size:8px;text-align:right}
 }
 @media (prefers-reduced-motion: reduce) {
-  .grrr-scroll-fade { opacity: 1; transition: none; }
+  .grrr-scroll-fade { opacity: 1; filter: none; translate: none; transition: none; }
 }
 </style>
 </head>
@@ -1871,12 +1877,23 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',init,{once:tru
     const fadeDistance = innerHeight * .28;
     const line = startLine();
     const atEnd = document.documentElement.scrollHeight - innerHeight - scrollY <= 2;
+    const changes = [];
     for (const [node, previous] of pending) {
-      const distance = line - node.getBoundingClientRect().top;
+      const top = node.getBoundingClientRect().top;
+      if (!atEnd && top - 22 > line) continue;
+      // Measure the original layout position while the visual offset is easing.
+      const offset = parseFloat(getComputedStyle(node).translate.split(' ')[1]) || 0;
+      const distance = line - top + offset;
       const progress = atEnd ? 1 : Math.max(0, Math.min(1, distance / fadeDistance));
-      if (progress <= previous) continue;
-      const opacity = progress * progress * (3 - 2 * progress);
+      if (progress > previous) changes.push([node, progress]);
+    }
+    for (const [node, progress] of changes) {
+      const opacity = 1 - (1 - progress) ** 2;
+      const rise = Math.max(0, (progress - .22) / .78);
+      const easedRise = rise * rise * (3 - 2 * rise);
       node.style.setProperty('--grrr-scroll-opacity', opacity.toFixed(3));
+      node.style.setProperty('--grrr-scroll-blur', (9 * (1 - easedRise)).toFixed(2) + 'px');
+      node.style.setProperty('--grrr-scroll-offset', (22 * (1 - easedRise)).toFixed(2) + 'px');
       if (progress === 1) pending.delete(node);
       else pending.set(node, progress);
     }
