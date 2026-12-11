@@ -868,11 +868,25 @@ button,a,[role="button"],label {cursor:pointer}
 /* Observe the original text positions. Animate only after they enter the viewport. */
 .grrr-reveal-pending { opacity: 0; }
 .grrr-reveal-enter {
-  animation: grrr-text-enter 1.6s ease-in-out var(--grrr-reveal-delay,0ms) both;
+  animation: grrr-text-fade 2s ease-out both;
+}
+@supports (mask-image: linear-gradient(#000, transparent)) {
+  .grrr-reveal-enter {
+    mask-image: linear-gradient(to bottom, #000 36%, transparent 64%);
+    mask-size: 100% 300%;
+    mask-repeat: no-repeat;
+    animation: grrr-text-enter 2.2s linear both;
+  }
 }
 @keyframes grrr-text-enter {
-  from { opacity: 0; translate: 0 16px; }
-  to { opacity: 1; translate: 0 0; }
+  from { mask-position: 0 100%; }
+  to { mask-position: 0 0%; }
+}
+.grrr-reveal-pending:focus-within,
+.grrr-reveal-enter:focus-within {
+  opacity: 1;
+  animation: none;
+  mask-image: none;
 }
 @media(max-width:800px){
  .grrr-grow-section{min-height:clamp(560px,77svh,800px)}
@@ -889,7 +903,7 @@ button,a,[role="button"],label {cursor:pointer}
  .grrr-grow-note{font-size:8px;text-align:right}
 }
 @media (prefers-reduced-motion: reduce) {
-  .grrr-reveal-enter { animation-name: grrr-text-fade; animation-duration: .85s; }
+  .grrr-reveal-enter { mask-image: none; animation: grrr-text-fade 1.2s ease-out both; }
 }
 @keyframes grrr-text-fade {
   from { opacity: 0; }
@@ -1863,7 +1877,7 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',init,{once:tru
 (() => {
   if (!('IntersectionObserver' in window)) return;
 
-  const selectors = '.grrr-grow-reveal, .ab-section-intro > *, .ab-manifesto-content > *, .ab-section-head > *, .ab-data-card, .ab-identity-text > *, .ab-end > *:not(.ab-end-spark)';
+  const selectors = '.ab-section-intro, .ab-manifesto-content, .ab-section-head, .ab-data-card, .grrr-grow-topline, .grrr-grow-heading, .grrr-grow-bottom, .ab-identity-text, .ab-end > *:not(.ab-end-spark)';
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (!entry.isIntersecting || entry.intersectionRatio === 0) continue;
@@ -1872,15 +1886,12 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',init,{once:tru
       node.classList.replace('grrr-reveal-pending', 'grrr-reveal-enter');
       node.addEventListener('animationend', () => {
         node.classList.remove('grrr-reveal-enter');
-        node.style.removeProperty('--grrr-reveal-delay');
       }, { once: true });
     }
   }, { rootMargin: '0px 0px -56px 0px', threshold: .01 });
 
   for (const node of document.querySelectorAll(selectors)) {
     if (node.getBoundingClientRect().top < innerHeight - 56) continue;
-    const siblings = Array.from(node.parentElement.children).filter(el => el.matches(selectors));
-    node.style.setProperty('--grrr-reveal-delay', Math.min(siblings.indexOf(node), 3) * 120 + 'ms');
     node.classList.add('grrr-reveal-pending');
     observer.observe(node);
   }
