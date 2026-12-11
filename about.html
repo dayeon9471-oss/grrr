@@ -868,9 +868,9 @@ button,a,[role="button"],label {cursor:pointer}
 /* Reveal text from soft focus as it approaches the upper half of the screen. */
 .grrr-scroll-fade {
   opacity: var(--grrr-scroll-opacity, 0);
-  filter: blur(var(--grrr-scroll-blur, 9px));
-  translate: 0 var(--grrr-scroll-offset, 22px);
-  transition: opacity .38s ease-out, filter .38s ease-out, translate .5s ease-out;
+  filter: blur(var(--grrr-scroll-blur, 6px));
+  translate: 0 var(--grrr-scroll-offset, 32px);
+  transition: opacity .32s ease-out, filter .44s ease-out, translate .55s cubic-bezier(.22,.61,.36,1);
 }
 .grrr-scroll-fade:focus-within {
   opacity: 1;
@@ -1874,13 +1874,13 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',init,{once:tru
   let frame = 0;
   function updateFades() {
     frame = 0;
-    const fadeDistance = innerHeight * .28;
+    const fadeDistance = innerHeight * .38;
     const line = startLine();
     const atEnd = document.documentElement.scrollHeight - innerHeight - scrollY <= 2;
     const changes = [];
     for (const [node, previous] of pending) {
       const top = node.getBoundingClientRect().top;
-      if (!atEnd && top - 22 > line) continue;
+      if (!atEnd && top - 32 > line) continue;
       // Measure the original layout position while the visual offset is easing.
       const offset = parseFloat(getComputedStyle(node).translate.split(' ')[1]) || 0;
       const distance = line - top + offset;
@@ -1888,12 +1888,14 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',init,{once:tru
       if (progress > previous) changes.push([node, progress]);
     }
     for (const [node, progress] of changes) {
-      const opacity = 1 - (1 - progress) ** 2;
-      const rise = Math.max(0, (progress - .22) / .78);
+      const blurredPhase = .34;
+      const appearance = Math.min(1, progress / blurredPhase);
+      const rise = Math.max(0, (progress - blurredPhase) / (1 - blurredPhase));
       const easedRise = rise * rise * (3 - 2 * rise);
+      const opacity = .46 * appearance + .54 * easedRise;
       node.style.setProperty('--grrr-scroll-opacity', opacity.toFixed(3));
-      node.style.setProperty('--grrr-scroll-blur', (9 * (1 - easedRise)).toFixed(2) + 'px');
-      node.style.setProperty('--grrr-scroll-offset', (22 * (1 - easedRise)).toFixed(2) + 'px');
+      node.style.setProperty('--grrr-scroll-blur', (6 * (1 - easedRise)).toFixed(2) + 'px');
+      node.style.setProperty('--grrr-scroll-offset', (32 * (1 - easedRise)).toFixed(2) + 'px');
       if (progress === 1) pending.delete(node);
       else pending.set(node, progress);
     }
