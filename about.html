@@ -865,29 +865,12 @@ button,a,[role="button"],label {cursor:pointer}
   margin:clamp(30px,4vw,58px) 0 0;word-break:keep-all}
 .grrr-grow-bottom{position:absolute;bottom:clamp(28px,4.5vw,56px);left:clamp(27px,6.5vw,116px);
   font:700 10px/1.4 'Space Grotesk',Arial,sans-serif;letter-spacing:.15em;color:#657358}
-/* Observe the original text positions. Animate only after they enter the viewport. */
-.grrr-reveal-pending { opacity: 0; }
-.grrr-reveal-enter {
-  animation: grrr-text-fade 2s ease-out both;
+/* Fade each text block in place as it approaches the upper half of the screen. */
+.grrr-scroll-fade {
+  opacity: var(--grrr-scroll-opacity, 0);
+  transition: opacity .32s ease-out;
 }
-@supports (mask-image: linear-gradient(#000, transparent)) {
-  .grrr-reveal-enter {
-    mask-image: linear-gradient(to bottom, #000 36%, transparent 64%);
-    mask-size: 100% 300%;
-    mask-repeat: no-repeat;
-    animation: grrr-text-enter 2.2s linear both;
-  }
-}
-@keyframes grrr-text-enter {
-  from { mask-position: 0 100%; }
-  to { mask-position: 0 0%; }
-}
-.grrr-reveal-pending:focus-within,
-.grrr-reveal-enter:focus-within {
-  opacity: 1;
-  animation: none;
-  mask-image: none;
-}
+.grrr-scroll-fade:focus-within { opacity: 1; }
 @media(max-width:800px){
  .grrr-grow-section{min-height:clamp(560px,77svh,800px)}
  .grrr-grow-topline{padding:32px 7% 0;font-size:9px}
@@ -903,11 +886,7 @@ button,a,[role="button"],label {cursor:pointer}
  .grrr-grow-note{font-size:8px;text-align:right}
 }
 @media (prefers-reduced-motion: reduce) {
-  .grrr-reveal-enter { mask-image: none; animation: grrr-text-fade 1.2s ease-out both; }
-}
-@keyframes grrr-text-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  .grrr-scroll-fade { opacity: 1; transition: none; }
 }
 </style>
 </head>
@@ -1875,39 +1854,44 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',init,{once:tru
 
 <script id="grrr-organic-scroll-script">
 (() => {
-  const selectors = '.ab-section-intro, .ab-manifesto-content, .ab-section-head, .ab-data-card, .grrr-grow-topline, .grrr-grow-heading, .grrr-grow-bottom, .ab-identity-text, .ab-end > *:not(.ab-end-spark)';
-  const startPosition = () => innerHeight * .58;
-  const pending = new Set(
-    Array.from(document.querySelectorAll(selectors)).filter(node =>
-      node.getBoundingClientRect().top >= startPosition()
-    )
-  );
-  for (const node of pending) node.classList.add('grrr-reveal-pending');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const selectors = '.ab-section-intro > *, .ab-manifesto-content > *, .ab-section-head > *, .ab-data-card > *, .grrr-grow-reveal, .ab-identity-text > *, .ab-end h2, .ab-end-row > *';
+  const startLine = () => innerHeight * .58;
+  const pending = new Map();
+  for (const node of document.querySelectorAll(selectors)) {
+    if (node.getBoundingClientRect().top < startLine()) continue;
+    pending.set(node, 0);
+    node.classList.add('grrr-scroll-fade');
+  }
 
   let frame = 0;
-  function checkPosition() {
+  function updateFades() {
     frame = 0;
-    const revealLine = startPosition();
-    for (const node of pending) {
-      if (node.getBoundingClientRect().top > revealLine) continue;
-      pending.delete(node);
-      node.classList.replace('grrr-reveal-pending', 'grrr-reveal-enter');
-      node.addEventListener('animationend', () => {
-        node.classList.remove('grrr-reveal-enter');
-      }, { once: true });
+    const fadeDistance = innerHeight * .28;
+    const line = startLine();
+    const atEnd = document.documentElement.scrollHeight - innerHeight - scrollY <= 2;
+    for (const [node, previous] of pending) {
+      const distance = line - node.getBoundingClientRect().top;
+      const progress = atEnd ? 1 : Math.max(0, Math.min(1, distance / fadeDistance));
+      if (progress <= previous) continue;
+      const opacity = progress * progress * (3 - 2 * progress);
+      node.style.setProperty('--grrr-scroll-opacity', opacity.toFixed(3));
+      if (progress === 1) pending.delete(node);
+      else pending.set(node, progress);
     }
     if (!pending.size) {
-      removeEventListener('scroll', scheduleCheck);
-      removeEventListener('resize', scheduleCheck);
+      removeEventListener('scroll', scheduleUpdate);
+      removeEventListener('resize', scheduleUpdate);
     }
   }
-  function scheduleCheck() {
-    if (!frame) frame = requestAnimationFrame(checkPosition);
+  function scheduleUpdate() {
+    if (!frame) frame = requestAnimationFrame(updateFades);
   }
   if (pending.size) {
-    addEventListener('scroll', scheduleCheck, { passive: true });
-    addEventListener('resize', scheduleCheck);
-    scheduleCheck();
+    addEventListener('scroll', scheduleUpdate, { passive: true });
+    addEventListener('resize', scheduleUpdate);
+    scheduleUpdate();
   }
 })();
 </script>
