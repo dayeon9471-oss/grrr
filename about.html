@@ -1865,9 +1865,11 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',init,{once:tru
   const selectors = '.ab-section-intro > *, .ab-manifesto-content > *, .ab-section-head > *, .ab-data-card > *, .grrr-grow-reveal, .ab-identity-text > *, .ab-end h2, .ab-end-row > *';
   const startLine = () => innerHeight * .58;
   const pending = new Map();
+  const blurredPhase = .34;
+  const blurHold = 320;
   for (const node of document.querySelectorAll(selectors)) {
     if (node.getBoundingClientRect().top < startLine()) continue;
-    pending.set(node, 0);
+    pending.set(node, { progress: 0, clearAfter: 0 });
     node.classList.add('grrr-scroll-fade');
   }
 
@@ -1878,17 +1880,24 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',init,{once:tru
     const line = startLine();
     const atEnd = document.documentElement.scrollHeight - innerHeight - scrollY <= 2;
     const changes = [];
-    for (const [node, previous] of pending) {
+    for (const [node, state] of pending) {
       const top = node.getBoundingClientRect().top;
       if (!atEnd && top - 32 > line) continue;
       // Measure the original layout position while the visual offset is easing.
       const offset = parseFloat(getComputedStyle(node).translate.split(' ')[1]) || 0;
       const distance = line - top + offset;
-      const progress = atEnd ? 1 : Math.max(0, Math.min(1, distance / fadeDistance));
-      if (progress > previous) changes.push([node, progress]);
+      const scrollProgress = atEnd ? 1 : Math.max(0, Math.min(1, distance / fadeDistance));
+      if (!scrollProgress) continue;
+      if (!state.clearAfter) {
+        state.clearAfter = performance.now() + blurHold;
+        setTimeout(scheduleUpdate, blurHold + 20);
+      }
+      const progress = performance.now() < state.clearAfter
+        ? Math.min(scrollProgress, blurredPhase)
+        : scrollProgress;
+      if (progress > state.progress) changes.push([node, progress, state]);
     }
-    for (const [node, progress] of changes) {
-      const blurredPhase = .34;
+    for (const [node, progress, state] of changes) {
       const appearance = Math.min(1, progress / blurredPhase);
       const rise = Math.max(0, (progress - blurredPhase) / (1 - blurredPhase));
       const easedRise = rise * rise * (3 - 2 * rise);
@@ -1897,7 +1906,7 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',init,{once:tru
       node.style.setProperty('--grrr-scroll-blur', (6 * (1 - easedRise)).toFixed(2) + 'px');
       node.style.setProperty('--grrr-scroll-offset', (32 * (1 - easedRise)).toFixed(2) + 'px');
       if (progress === 1) pending.delete(node);
-      else pending.set(node, progress);
+      else state.progress = progress;
     }
     if (!pending.size) {
       removeEventListener('scroll', scheduleUpdate);
