@@ -1135,7 +1135,7 @@ body.grrr-editing .grrr-config-admin{display:flex}
 .grrr-bite-stage{position:absolute;z-index:12;visibility:hidden;overflow:visible;pointer-events:none;transform:translateZ(0)}
 .grrr-bite-canvas{width:100%;height:100%;display:block;pointer-events:none;image-rendering:auto}
 .grrr-bite-canvas:not(.active){opacity:0}
-.grrr-bite-hit{position:absolute;z-index:2;left:0;top:0;width:100%;height:98%;cursor:pointer;border:0;background:transparent;padding:0;pointer-events:auto;clip-path:polygon(3% 68%,8% 35%,23% 19%,47% 6%,71% 3%,93% 28%,100% 47%,95% 74%,63% 84%,32% 100%,12% 96%);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.grrr-bite-hit{position:absolute;z-index:2;left:0;top:0;width:100%;height:98%;cursor:pointer;border:0;background:transparent;padding:0;pointer-events:auto;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .grrr-bite-hit:focus-visible{outline:3px solid #111;outline-offset:0;border-radius:50%;clip-path:none}
 .grrr-bite-hit:hover + .grrr-bite-hint{opacity:1;transform:translateY(0)}
 .grrr-bite-hint{position:absolute;z-index:4;bottom:0;left:54%;transform:translateY(3px);font-family:Arial,Helvetica,sans-serif;font-size:clamp(7px,.75vw,10px);letter-spacing:.14em;font-weight:800;color:#292929;white-space:nowrap;opacity:.7;pointer-events:none;transition:opacity .2s,transform .2s}
@@ -2857,8 +2857,8 @@ window.GRRR_CONFIG_STATE={get choices(){return choices},get settings(){return se
   <div class="grrr-bite-editor-panel" id="grrr-bite-editor-panel" aria-label="파리지옥 흔들림 편집">
     <div class="grrr-bite-head"><h3>FLYTRAP SOFT WIGGLE</h3><button type="button" data-bite-close aria-label="닫기">×</button></div>
     <p style="font-size:12px;margin:0;color:#666">입을 닫지 않고 원래 열린 형태를 유지하며 흔들립니다.</p>
-    <label>흔들리는 속도 <span data-bite-number="duration">1.05s</span><input type="range" data-bite-setting="duration" min="550" max="1900" step="50" value="1050"></label>
-    <label>흔들림 세기 <span data-bite-number="strength">보통</span><input type="range" data-bite-setting="strength" min="1" max="3" step="1" value="2"></label>
+    <label>흔들리는 속도 <span data-bite-number="duration">1.45s</span><input type="range" data-bite-setting="duration" min="550" max="1900" step="50" value="1450"></label>
+    <label>흔들림 세기 <span data-bite-number="strength">조금 강하게</span><input type="range" data-bite-setting="strength" min="1" max="3" step="1" value="3"></label>
     <button type="button" data-bite-test>애니메이션 미리보기</button>
   </div>
   <img src="assets/grrr-flytrap-mouth-wiggle-sprites.webp" id="grrr-bite-sheet" hidden aria-hidden="true" alt="">
@@ -2872,7 +2872,7 @@ window.GRRR_CONFIG_STATE={get choices(){return choices},get settings(){return se
   const sheet=d.getElementById('grrr-bite-sheet');
   const x0=668,y0=18,w=426,h=342,frames=25,cols=5;
   const originalPhoto='grrr_346221cffdc702.webp';
-  const settings={duration:1050,strength:2};
+  const settings={duration:1450,strength:3};
   try{const st=JSON.parse(localStorage.getItem('grrr-wiggle-settings')||'{}');for(const k of Object.keys(settings)){if(Number.isFinite(+st[k])&&+st[k]>0)settings[k]=+st[k]}}catch{}
   canvas.width=w;canvas.height=h;
   const imageReady=()=>sheet.complete&&sheet.naturalWidth>0;
@@ -2894,10 +2894,10 @@ window.GRRR_CONFIG_STATE={get choices(){return choices},get settings(){return se
     stage.style.visibility=ready?'visible':'hidden';
   }
   // Open-mouth-only animation: 25 softly swayed frames; no closed-trap frames are used.
-  function draw(progress){
+  function draw(progress, intensity){
     if(!imageReady())return;
     const k=Math.max(0,Math.min(frames-1,Math.round(progress*(frames-1))));
-    const strength=Math.max(1,Math.min(3,settings.strength|0));
+    const strength=Math.max(1,Math.min(3,intensity|0));
     const row=Math.floor(k/cols)+5*(strength-1);
     ctx.clearRect(0,0,w,h);
     ctx.drawImage(sheet,(k%cols)*w,row*h,w,h,0,0,w,h);
@@ -2910,15 +2910,18 @@ window.GRRR_CONFIG_STATE={get choices(){return choices},get settings(){return se
     hit.removeAttribute('aria-busy');
   }
   function start(){
-    if(playing||!imageReady()||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    if(playing||!imageReady())return;
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const duration=reduced?650:settings.duration;
+    const intensity=reduced?1:settings.strength;
     playing=true;
     hit.setAttribute('aria-busy','true');
-    draw(0);
+    draw(0,intensity);
     const begin=performance.now();
     function step(now){
-      const progress=(now-begin)/settings.duration;
+      const progress=(now-begin)/duration;
       if(progress>=1){reset();return}
-      draw(progress);
+      draw(progress,intensity);
       raf=requestAnimationFrame(step);
     }
     raf=requestAnimationFrame(step);
