@@ -1140,6 +1140,18 @@ body.grrr-editing .grrr-config-admin{display:flex}
 .grrr-bite-hit:hover + .grrr-bite-hint{opacity:1;transform:translateY(0)}
 .grrr-bite-hint{position:absolute;z-index:4;bottom:0;left:54%;transform:translateY(3px);font-family:Arial,Helvetica,sans-serif;font-size:clamp(7px,.75vw,10px);letter-spacing:.14em;font-weight:800;color:#292929;white-space:nowrap;opacity:.7;pointer-events:none;transition:opacity .2s,transform .2s}
 .grrr-bite-hit[aria-busy="true"]{cursor:pointer}
+.grrr-bite-sound {
+  position:absolute;
+  top:19%;
+  right:2%;
+  color:#292929;
+  font:600 clamp(12px,1.1vw,17px)/1 'Space Grotesk',sans-serif;
+  letter-spacing:.02em;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .24s ease;
+}
+.grrr-bite-hit[aria-busy="true"] ~ .grrr-bite-sound { opacity:1; }
 @media(max-width:740px){.grrr-bite-hint{font-size:9px;bottom:-5%;left:46%}}
 .grrr-editing .grrr-bite-hit{pointer-events:none}
 .grrr-bite-editor-panel{position:fixed;z-index:310;bottom:20px;right:20px;width:min(350px,calc(100vw - 30px));background:#fff;box-shadow:0 12px 70px #0004;border:1px solid #dedede;border-radius:18px;padding:22px;display:none;line-height:1.4}
@@ -1191,6 +1203,7 @@ body.grrr-editing .grrr-config-admin{display:flex}
         <canvas class="grrr-bite-canvas" id="grrr-bite-canvas" aria-hidden="true"></canvas>
         <button type="button" class="grrr-bite-hit" id="grrr-bite-hit" aria-label="파리지옥 입 클릭하기. 열린 상태로 살짝 흔들립니다"></button>
         <span class="grrr-bite-hint" id="grrr-bite-hint" aria-hidden="true">CLICK TO WIGGLE ✳</span>
+        <span class="grrr-bite-sound" aria-hidden="true">grrr</span>
       </div>
       <nav class="collage-menu" aria-label="GRRR quick menu">
         <span class="collage-spark" aria-hidden="true"><svg viewBox="0 0 70 48"><path d="M1 24H69 M35 1V47 M9 6L61 42 M61 6L9 42"/></svg></span>
