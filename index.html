@@ -310,18 +310,12 @@ body, button, input, textarea {
   margin: 0;
 }
 .product .product-visual img {
-  width: 100%;
-  height: 100%;
+  width: auto;
+  height: auto;
   max-width: 100%;
   max-height: 91%;
   object-fit: contain;
-  transform: scale(1) !important;
-  transform-origin: center center;
-  transition: transform .38s cubic-bezier(.2,.7,.2,1);
-}
-.product .product-visual:hover img,
-.product:hover .product-visual img {
-  transform: scale(1.085) !important;
+  transform: none !important;
 }
 .product .product-meta {
   height: 69px;
@@ -1048,7 +1042,7 @@ body.grrr-editing .grrr-peek-settings{display:flex!important}
 .grrr-config-viewer.is-dragging{cursor:grabbing}
 .grrr-config-turntable{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;transform-style:preserve-3d;transform:rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) rotateZ(var(--tilt-z,0deg));transition:transform .55s cubic-bezier(.2,1.6,.3,1);will-change:transform}
 .grrr-config-viewer.is-dragging .grrr-config-turntable{transition:none}
-.grrr-config-turntable img{display:block;max-width:88%;max-height:330px;width:auto;height:auto;object-fit:contain;pointer-events:none;user-select:none;filter:drop-shadow(0 16px 15px #0002);transform:translateZ(32px);transition:filter .3s}
+.grrr-config-turntable img{display:block;max-width:88%;max-height:330px;width:auto;height:auto;object-fit:contain;pointer-events:none;user-select:none;filter:drop-shadow(0 16px 15px #0002);transition:filter .3s}
 .grrr-config-orbit{position:absolute;bottom:12px;right:18px;letter-spacing:.18em;font-size:15px;color:#5558;pointer-events:none}
 .grrr-viewer-foot{display:flex;justify-content:space-between;align-items:center;padding:3px 15px 0;font:600 10px 'Space Grotesk',Arial,sans-serif;letter-spacing:.1em}
 .grrr-viewer-foot b{font-size:18px;font-weight:400;vertical-align:middle}
@@ -1138,21 +1132,15 @@ body.grrr-editing .grrr-config-admin{display:flex}
 <style id="grrr-flytrap-style">
 
 /* GRRR ORIGINAL PHOTO SOFT WIGGLE INTERACTION */
-.grrr-bite-stage{position:absolute;z-index:6;visibility:hidden;overflow:visible;pointer-events:none;transform:translateZ(0)}
+.grrr-bite-stage{position:absolute;z-index:12;visibility:hidden;overflow:visible;pointer-events:none;transform:translateZ(0)}
 .grrr-bite-canvas{width:100%;height:100%;display:block;pointer-events:none;image-rendering:auto}
 .grrr-bite-canvas:not(.active){opacity:0}
 .grrr-bite-hit{position:absolute;z-index:2;left:0;top:0;width:100%;height:98%;cursor:pointer;border:0;background:transparent;padding:0;pointer-events:auto;clip-path:polygon(3% 68%,8% 35%,23% 19%,47% 6%,71% 3%,93% 28%,100% 47%,95% 74%,63% 84%,32% 100%,12% 96%);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .grrr-bite-hit:focus-visible{outline:3px solid #111;outline-offset:0;border-radius:50%;clip-path:none}
 .grrr-bite-hit:hover + .grrr-bite-hint{opacity:1;transform:translateY(0)}
 .grrr-bite-hint{position:absolute;z-index:4;bottom:0;left:54%;transform:translateY(3px);font-family:Arial,Helvetica,sans-serif;font-size:clamp(7px,.75vw,10px);letter-spacing:.14em;font-weight:800;color:#292929;white-space:nowrap;opacity:.7;pointer-events:none;transition:opacity .2s,transform .2s}
-.grrr-bite-word{position:absolute;z-index:9;top:-11%;left:60%;padding:12px 26px 14px;border-radius:49% 56% 46% 52% / 56% 43% 57% 44%;background:#c2f26b;color:#141414;border:2.5px solid #141414;box-shadow:5px 5px 0 #ae9ce2;font-family:'Arial Rounded MT Bold','Fredoka',Arial,Helvetica,sans-serif;font-size:clamp(22px,2.8vw,47px);font-weight:900;letter-spacing:-.07em;line-height:1;white-space:nowrap;transform:translate(-50%,18px) rotate(-9deg) scale(.4);opacity:0;pointer-events:none;will-change:transform,opacity}
-.grrr-bite-word.pop{animation:grrrBiteWordPop .45s cubic-bezier(.2,1,.3,1) both}
-.grrr-bite-word.hide{animation:grrrBiteWordHide .38s ease-in both}
-@keyframes grrrBiteWordPop{0%{opacity:0;transform:translate(-50%,17px) rotate(-13deg) scale(.25)}48%{opacity:1;transform:translate(-50%,-15px) rotate(6deg) scale(1.21,0.86)}72%{transform:translate(-50%,2px) rotate(-8deg) scale(.93,1.1)}100%{opacity:1;transform:translate(-50%,0) rotate(-5deg) scale(1)}}
-@keyframes grrrBiteWordHide{from{opacity:1;transform:translate(-50%,0) rotate(-5deg) scale(1)}to{opacity:0;transform:translate(-50%,-15px) rotate(8deg) scale(.72)}}
-.grrr-bite-hit:disabled{cursor:wait}
-@media(max-width:740px){.grrr-bite-word{top:70%;left:86%;font-size:clamp(22px,7.2vw,33px);padding:10px 17px 12px;border-width:2px;box-shadow:3px 3px 0 #ae9ce2}.grrr-bite-hint{font-size:9px;bottom:-5%;left:46%}}
-@media(prefers-reduced-motion:reduce){.grrr-bite-word.pop,.grrr-bite-word.hide{animation:none;opacity:1;transform:translate(-50%,0)}}
+.grrr-bite-hit[aria-busy="true"]{cursor:pointer}
+@media(max-width:740px){.grrr-bite-hint{font-size:9px;bottom:-5%;left:46%}}
 .grrr-editing .grrr-bite-hit{pointer-events:none}
 .grrr-bite-editor-panel{position:fixed;z-index:310;bottom:20px;right:20px;width:min(350px,calc(100vw - 30px));background:#fff;box-shadow:0 12px 70px #0004;border:1px solid #dedede;border-radius:18px;padding:22px;display:none;line-height:1.4}
 .grrr-bite-editor-panel.open{display:grid;gap:12px}
@@ -1201,9 +1189,8 @@ body.grrr-editing .grrr-config-admin{display:flex}
       <img class="hero-art" data-media-id="hero" data-media-label="메인 파리지옥 정원" src="assets/grrr_346221cffdc702.webp" alt="화이트 배경 위 형광 연두색과 핑크 포인트의 파리지옥 정원 오브제" data-grrr-original-photo="true" fetchpriority="high">
       <div class="grrr-bite-stage" id="grrr-bite-stage" aria-label="입을 클릭하면 살짝 흔들리는 파리지옥">
         <canvas class="grrr-bite-canvas" id="grrr-bite-canvas" aria-hidden="true"></canvas>
-        <button type="button" class="grrr-bite-hit" id="grrr-bite-hit" aria-label="파리지옥 입 클릭하기. 열린 상태로 살짝 흔들립니다" title="CLICK TO WIGGLE"></button>
+        <button type="button" class="grrr-bite-hit" id="grrr-bite-hit" aria-label="파리지옥 입 클릭하기. 열린 상태로 살짝 흔들립니다"></button>
         <span class="grrr-bite-hint" id="grrr-bite-hint" aria-hidden="true">CLICK TO WIGGLE ✳</span>
-        <span class="grrr-bite-word" id="grrr-bite-word" data-edit="grrr-bite-word" aria-live="polite">GRRRR...</span>
       </div>
       <nav class="collage-menu" aria-label="GRRR quick menu">
         <span class="collage-spark" aria-hidden="true"><svg viewBox="0 0 70 48"><path d="M1 24H69 M35 1V47 M9 6L61 42 M61 6L9 42"/></svg></span>
@@ -2869,10 +2856,9 @@ window.GRRR_CONFIG_STATE={get choices(){return choices},get settings(){return se
 
   <div class="grrr-bite-editor-panel" id="grrr-bite-editor-panel" aria-label="파리지옥 흔들림 편집">
     <div class="grrr-bite-head"><h3>FLYTRAP SOFT WIGGLE</h3><button type="button" data-bite-close aria-label="닫기">×</button></div>
-    <p style="font-size:12px;margin:0;color:#666">입을 닫지 않고 원래 열린 형태를 유지하며 흔들립니다. GRRRR... 글자는 기존 편집 기능으로 수정할 수 있어요.</p>
+    <p style="font-size:12px;margin:0;color:#666">입을 닫지 않고 원래 열린 형태를 유지하며 흔들립니다.</p>
     <label>흔들리는 속도 <span data-bite-number="duration">1.05s</span><input type="range" data-bite-setting="duration" min="550" max="1900" step="50" value="1050"></label>
     <label>흔들림 세기 <span data-bite-number="strength">보통</span><input type="range" data-bite-setting="strength" min="1" max="3" step="1" value="2"></label>
-    <label>타이포 머무는 시간 <span data-bite-number="wordHold">0.95s</span><input type="range" data-bite-setting="wordHold" min="500" max="2200" step="50" value="950"></label>
     <button type="button" data-bite-test>애니메이션 미리보기</button>
   </div>
   <img src="assets/grrr-flytrap-mouth-wiggle-sprites.webp" id="grrr-bite-sheet" hidden aria-hidden="true" alt="">
@@ -2881,10 +2867,12 @@ window.GRRR_CONFIG_STATE={get choices(){return choices},get settings(){return se
 (()=>{
   const d=document,hero=d.querySelector('.hero'),photo=d.querySelector('.hero-art'),stage=d.getElementById('grrr-bite-stage');
   if(!hero||!photo||!stage)return;
-  const canvas=d.getElementById('grrr-bite-canvas'),ctx=canvas.getContext('2d'),hit=d.getElementById('grrr-bite-hit'),word=d.getElementById('grrr-bite-word'),hint=d.getElementById('grrr-bite-hint'),sheet=d.getElementById('grrr-bite-sheet');
+  const canvas=d.getElementById('grrr-bite-canvas'),ctx=canvas.getContext('2d');
+  const hit=d.getElementById('grrr-bite-hit');
+  const sheet=d.getElementById('grrr-bite-sheet');
   const x0=668,y0=18,w=426,h=342,frames=25,cols=5;
   const originalPhoto='grrr_346221cffdc702.webp';
-  const settings={duration:1050,strength:2,wordHold:950};
+  const settings={duration:1050,strength:2};
   try{const st=JSON.parse(localStorage.getItem('grrr-wiggle-settings')||'{}');for(const k of Object.keys(settings)){if(Number.isFinite(+st[k])&&+st[k]>0)settings[k]=+st[k]}}catch{}
   canvas.width=w;canvas.height=h;
   const imageReady=()=>sheet.complete&&sheet.naturalWidth>0;
@@ -2903,12 +2891,6 @@ window.GRRR_CONFIG_STATE={get choices(){return choices},get settings(){return se
     stage.style.left=(r.left-hr.left+ox+x0*scale)+'px';
     stage.style.top=(r.top-hr.top+oy+y0*scale)+'px';
     stage.style.width=(w*scale)+'px';stage.style.height=(h*scale)+'px';
-    if(window.innerWidth<=740){
-      const left=r.left-hr.left+ox+x0*scale;
-      const desired=left+(0.86*w*scale);
-      const center=Math.min(window.innerWidth-100,Math.max(105,desired));
-      word.style.left=((center-left)/(w*scale)*100)+'%';
-    } else {word.style.left='';}
     stage.style.visibility=ready?'visible':'hidden';
   }
   // Open-mouth-only animation: 25 softly swayed frames; no closed-trap frames are used.
@@ -2922,40 +2904,33 @@ window.GRRR_CONFIG_STATE={get choices(){return choices},get settings(){return se
     canvas.classList.add('active');
   }
   function reset(){
-    playing=false;cancelAnimationFrame(raf);canvas.classList.remove('active');
-    word.classList.remove('pop','hide');hit.disabled=false;hint.textContent='CLICK TO WIGGLE ✳';
+    playing=false;
+    cancelAnimationFrame(raf);
+    canvas.classList.remove('active');
+    hit.removeAttribute('aria-busy');
   }
   function start(){
-    if(playing||!imageReady()||document.body.classList.contains('grrr-editing'))return;
-    playing=true;hit.disabled=true;hint.textContent='';word.classList.remove('pop','hide');
-    const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const duration=reduce?1:settings.duration;
-    const wordHold=reduce?650:settings.wordHold;
-    const total=Math.max(duration,wordHold+450);
-    const begin=performance.now();let popped=false,hidden=false;
-    const step=now=>{
-      const elapsed=now-begin;
-      if(elapsed<duration)draw(Math.min(1,elapsed/duration));
-      else if(canvas.classList.contains('active')){canvas.classList.remove('active')}
-      if(!popped&&elapsed>Math.min(110,duration*.2)){
-        popped=true;word.classList.add('pop');
-      }
-      if(!hidden&&elapsed>wordHold+120){
-        hidden=true;word.classList.remove('pop');word.classList.add('hide');
-      }
-      if(elapsed>=total){reset();return}
+    if(playing||!imageReady()||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    playing=true;
+    hit.setAttribute('aria-busy','true');
+    draw(0);
+    const begin=performance.now();
+    function step(now){
+      const progress=(now-begin)/settings.duration;
+      if(progress>=1){reset();return}
+      draw(progress);
       raf=requestAnimationFrame(step);
-    };
+    }
     raf=requestAnimationFrame(step);
   }
   hit.addEventListener('click',start);
-  hit.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();start()}});
   photo.addEventListener('load',position);window.addEventListener('resize',position,{passive:true});
   window.addEventListener('orientationchange',position,{passive:true});
   if('ResizeObserver' in window){new ResizeObserver(position).observe(photo)}
   const observer=new MutationObserver(position);observer.observe(photo,{attributes:true,attributeFilter:['src','style','class']});
   function init(){ready=imageReady();position()}
-  if(imageReady())init();else sheet.addEventListener('load',init,{once:true});
+  sheet.addEventListener('load',init);
+  init();
   if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',position,{once:true});else position();
   // An extra editor control for timing. Original GRRR editor still manages text via data-edit.
   const pane=d.getElementById('grrr-bite-editor-panel');
