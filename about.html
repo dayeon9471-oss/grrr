@@ -865,19 +865,14 @@ button,a,[role="button"],label {cursor:pointer}
   margin:clamp(30px,4vw,58px) 0 0;word-break:keep-all}
 .grrr-grow-bottom{position:absolute;bottom:clamp(28px,4.5vw,56px);left:clamp(27px,6.5vw,116px);
   font:700 10px/1.4 'Space Grotesk',Arial,sans-serif;letter-spacing:.15em;color:#657358}
-/* Initial visibility is applied only when JS can observe the elements. */
-html.grrr-reveal-enabled .grrr-grow-reveal,
-html.grrr-reveal-enabled .ab-section-intro > *,
-html.grrr-reveal-enabled .ab-manifesto-content > *,
-html.grrr-reveal-enabled .ab-section-head > *,
-html.grrr-reveal-enabled .ab-data-card,
-html.grrr-reveal-enabled .ab-identity-text > *,
-html.grrr-reveal-enabled .ab-end > *:not(.ab-end-spark){
- opacity:0;filter:blur(5px);transform:translate3d(0,28px,0);
- transition:opacity .85s ease,filter .85s ease,transform .85s cubic-bezier(.2,.78,.16,1);
+/* Observe the original text positions. Animate only after they enter the viewport. */
+.grrr-reveal-pending { opacity: 0; }
+.grrr-reveal-enter {
+  animation: grrr-text-enter .8s cubic-bezier(.22,.75,.22,1) var(--grrr-reveal-delay,0ms) both;
 }
-html.grrr-reveal-enabled .grrr-item-shown{
- opacity:1!important;filter:blur(0)!important;transform:translate3d(0,0,0)!important;
+@keyframes grrr-text-enter {
+  from { opacity: 0; translate: 0 20px; }
+  to { opacity: 1; translate: 0 0; }
 }
 @media(max-width:800px){
  .grrr-grow-section{min-height:clamp(560px,77svh,800px)}
@@ -893,16 +888,9 @@ html.grrr-reveal-enabled .grrr-item-shown{
  .grrr-grow-topline{gap:12px}
  .grrr-grow-note{font-size:8px;text-align:right}
 }
-@media(prefers-reduced-motion:reduce){
- html.grrr-reveal-enabled .grrr-grow-reveal,
- html.grrr-reveal-enabled .ab-section-intro > *,
- html.grrr-reveal-enabled .ab-manifesto-content > *,
- html.grrr-reveal-enabled .ab-section-head > *,
- html.grrr-reveal-enabled .ab-data-card,
- html.grrr-reveal-enabled .ab-identity-text > *,
- html.grrr-reveal-enabled .ab-end > *:not(.ab-end-spark){
-  opacity:1!important;filter:none!important;transform:none!important;transition:none!important;
- }
+@media (prefers-reduced-motion: reduce) {
+  .grrr-reveal-pending { opacity: 1; }
+  .grrr-reveal-enter { animation: none; }
 }
 </style>
 </head>
@@ -1869,26 +1857,31 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',init,{once:tru
 
 
 <script id="grrr-organic-scroll-script">
-/* Scroll reveal only: no SVG stretch, line animation, or scroll-linked graphics. */
-(()=>{'use strict';
- const d=document;
- const selectors='.grrr-grow-reveal, .ab-section-intro > *, .ab-manifesto-content > *, .ab-section-head > *, .ab-data-card, .ab-identity-text > *, .ab-end > *:not(.ab-end-spark)';
- const nodes=[...d.querySelectorAll(selectors)];
- if(!nodes.length)return;
- const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- if(reduced||!('IntersectionObserver' in window))return;
- const reveal=(node)=>{node.classList.add('grrr-item-shown');observer.unobserve(node)};
- const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting)reveal(entry.target)})},{rootMargin:'0px 0px -7% 0px',threshold:.08});
- nodes.forEach((node,index)=>{
-   const parent=node.parentElement;
-   const siblings=[...parent.children].filter(el=>el.matches(selectors));
-   const i=Math.max(0,siblings.indexOf(node));
-   node.style.transitionDelay=(Math.min(i,5)*95)+'ms';
-   observer.observe(node);
- });
- d.documentElement.classList.add('grrr-reveal-enabled');
- /* In case of restored scroll position, reveal everything already in view. */
- requestAnimationFrame(()=>nodes.forEach(node=>{const r=node.getBoundingClientRect();if(r.top<innerHeight*.92&&r.bottom>0)reveal(node)}));
+(() => {
+  if (!('IntersectionObserver' in window) ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const selectors = '.grrr-grow-reveal, .ab-section-intro > *, .ab-manifesto-content > *, .ab-section-head > *, .ab-data-card, .ab-identity-text > *, .ab-end > *:not(.ab-end-spark)';
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const node = entry.target;
+      observer.unobserve(node);
+      node.classList.replace('grrr-reveal-pending', 'grrr-reveal-enter');
+      node.addEventListener('animationend', () => {
+        node.classList.remove('grrr-reveal-enter');
+        node.style.removeProperty('--grrr-reveal-delay');
+      }, { once: true });
+    }
+  }, { rootMargin: '0px 0px -32px 0px' });
+
+  for (const node of document.querySelectorAll(selectors)) {
+    if (node.getBoundingClientRect().top < innerHeight) continue;
+    const siblings = Array.from(node.parentElement.children).filter(el => el.matches(selectors));
+    node.style.setProperty('--grrr-reveal-delay', Math.min(siblings.indexOf(node), 3) * 70 + 'ms');
+    node.classList.add('grrr-reveal-pending');
+    observer.observe(node);
+  }
 })();
 </script>
 
