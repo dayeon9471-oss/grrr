@@ -3020,6 +3020,9 @@ window.GRRR_CONFIG_STATE={get choices(){return choices},get settings(){return se
     }
     const duration=reduced?650:settings.duration;
     const intensity=reduced?1:settings.strength;
+    const stageBox=stage.getBoundingClientRect();
+    const topClearance=stageBox.top-hero.getBoundingClientRect().top-8;
+    const maxStretch=Math.max(0,Math.min(.08+.02*intensity,topClearance/stageBox.height));
     playing=true;
     hit.setAttribute('aria-busy','true');
     draw(0,intensity);
@@ -3031,7 +3034,7 @@ window.GRRR_CONFIG_STATE={get choices(){return choices},get settings(){return se
         const stretchIn=Math.min(1,progress/.26);
         const settle=Math.max(0,(progress-.43)/.57);
         const height=(1-(1-stretchIn)**3)*(1-settle**2*(3-2*settle));
-        const amount=height*(.24+.065*intensity);
+        const amount=height*maxStretch;
         canvas.style.transform=`scaleY(${1+amount})`;
       } else {
         draw(progress,intensity);
