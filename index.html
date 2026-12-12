@@ -1053,6 +1053,9 @@ body.grrr-editing .grrr-peek-settings{display:flex!important}
 .grrr-config-turntable{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;transform-style:preserve-3d;transform:rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) rotateZ(var(--tilt-z,0deg));transition:transform .55s cubic-bezier(.2,1.6,.3,1);will-change:transform}
 .grrr-config-viewer.is-dragging .grrr-config-turntable{transition:none}
 .grrr-config-turntable img{display:block;max-width:88%;max-height:330px;width:auto;height:auto;object-fit:contain;pointer-events:none;user-select:none;filter:drop-shadow(0 16px 15px #0002);transition:filter .3s}
+.grrr-config-turntable canvas{display:block;width:auto;height:auto;max-width:88%;max-height:330px;object-fit:contain;pointer-events:none}
+.grrr-config-turntable [hidden]{display:none}
+@media(max-width:740px){.grrr-config-turntable canvas{max-height:clamp(195px,25vh,235px);max-width:79%}}
 .grrr-config-orbit{position:absolute;bottom:12px;right:18px;letter-spacing:.18em;font-size:15px;color:#5558;pointer-events:none}
 .grrr-viewer-foot{display:flex;justify-content:space-between;align-items:center;padding:3px 15px 0;font:600 10px 'Space Grotesk',Arial,sans-serif;letter-spacing:.1em}
 .grrr-viewer-foot b{font-size:18px;font-weight:400;vertical-align:middle}
@@ -1458,12 +1461,12 @@ body.grrr-editing .grrr-config-admin{display:flex}
   <aside class="drawer" id="bagDrawer" aria-hidden="true" aria-label="보관함" role="dialog"><div class="drawer-head"><h2>MY LITTLE BAG <span class="bag-count">0</span></h2><button type="button" class="plain-close close-layer" aria-label="닫기">×</button></div><div class="drawer-body" id="bagItems"><p class="empty-note">아직 담긴 제품이 없어요.<br>마음에 드는 작은 몬스터를 모아보세요.</p></div><div class="drawer-bottom"><p>이 사이트는 디자인 프로토타입으로 실제 주문·결제는 연결되어 있지 않습니다.</p><button class="rounded-link drawer-explore close-layer" type="button">CONTINUE EXPLORING ↗</button></div></aside>
   <aside class="drawer search-drawer" id="searchDrawer" aria-hidden="true" aria-label="검색" role="dialog"><div class="drawer-head"><h2>FIND A LITTLE MONSTER</h2><button type="button" class="plain-close close-layer" aria-label="닫기">×</button></div><div class="drawer-body"><label for="searchInput" class="eyebrow">SEARCH THE COLLECTION</label><input id="searchInput" type="search" placeholder="RING, PINK, AQUA ..." autocomplete="off"><div id="searchResults" class="search-results"></div></div></aside>
   <div class="product-modal" id="productModal" role="dialog" aria-modal="true" aria-labelledby="modalName" aria-hidden="true"><button type="button" class="plain-close close-layer modal-close" aria-label="닫기">×</button><div class="modal-art grrr-config-viewer-column">
-    <div class="grrr-config-viewer" id="grrr-config-viewer" role="img" tabindex="0" aria-label="제품을 마우스나 터치로 드래그해 입체감 있게 살펴보기">
-      <div class="grrr-config-turntable" id="grrr-config-turntable"><img id="modalImage" src="assets/grrr_25247065f3f69d.png" alt="" draggable="false"></div>
+    <div class="grrr-config-viewer" id="grrr-config-viewer" role="img" tabindex="0" aria-label="제품을 좌우로 드래그하거나 방향키로 360도 돌려보기">
+      <div class="grrr-config-turntable" id="grrr-config-turntable"><img id="modalImage" src="assets/grrr_25247065f3f69d.png" alt="" draggable="false"><canvas id="grrr-spin-frame" aria-hidden="true" hidden></canvas></div>
       <span class="grrr-config-orbit" aria-hidden="true">↶ &nbsp; ↷</span>
     </div>
     <div class="grrr-viewer-foot"><span>DRAG TO EXPLORE <b>↔</b></span><button type="button" id="grrr-reset-view" aria-label="제품 이미지 정면으로 되돌리기">RESET ↺</button></div>
-    <p class="grrr-viewer-note">정면 이미지 기반 3D-like 뷰 · 실제 뒷면 구현은 3D 모델 필요</p>
+    <p class="grrr-viewer-note">좌우로 드래그해서 제품의 여러 각도를 살펴보세요.</p>
   </div><div class="modal-copy"><span class="eyebrow" id="modalCategory"></span><h2 id="modalName">LIME RING</h2><p id="modalDescription"></p><div class="grrr-config-options" id="grrr-config-options">
     <div class="grrr-config-field"><div class="grrr-config-row"><span>01 / CHOOSE YOUR SCENT</span><small>필수 선택</small></div><div class="grrr-scent-options" id="grrr-scent-options" role="group" aria-label="향 선택"></div></div>
     <div class="grrr-config-field" id="grrr-ring-size-field"><div class="grrr-config-row"><span>02 / FIND YOUR SIZE</span><small>반지 제품만</small></div><div class="grrr-size-options" id="grrr-size-options" role="group" aria-label="반지 호수 선택"></div><p class="grrr-config-note">한국 반지 호수 샘플 · 실제 제작 범위는 확인 필요</p></div>
@@ -2719,14 +2722,15 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',init,{once:tru
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-const viewer=$('grrr-config-viewer'),turntable=$('grrr-config-turntable'),img=$('modalImage');
+const viewer=$('grrr-config-viewer'),img=$('modalImage'),canvas=$('grrr-spin-frame');
+const context=canvas.getContext('2d');
 const scentWrap=$('grrr-scent-options'),sizeWrap=$('grrr-size-options'),sizeField=$('grrr-ring-size-field');
 const key='GRRR_PRODUCT_CHOICES_V1',settingsKey='GRRR_PRODUCT_OPTIONS_V1';
 let choices={},settings={scents:['SOFT MOSS','BLOOM POP','DEW DROP'],sizes:['9','10','11','12','13','14','15','16','17','18','19','20']};
 try{choices=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch(e){}
 try{const embed=JSON.parse($('grrr-product-options-json').textContent);if(embed.scents?.length)settings.scents=embed.scents;if(embed.sizes?.length)settings.sizes=embed.sizes}catch(e){}
 try{const ls=JSON.parse(localStorage.getItem(settingsKey)||'null');if(ls?.scents?.length)settings.scents=ls.scents;if(ls?.sizes?.length)settings.sizes=ls.sizes;}catch(e){}
-let active=null, selectedScent='',selectedSize='',ptr=null,tx=0,ty=0;
+let active=null, selectedScent='',selectedSize='',ptr=null,angle=0,sheet=null;
 function optionButton(value,activeValue,swatch){const b=document.createElement('button');b.type='button';b.className='grrr-option';b.dataset.value=value;b.setAttribute('aria-pressed',String(value===activeValue));if(swatch){const dot=document.createElement('i');dot.className='grrr-option-swatch';dot.style.setProperty('--swatch',swatch);b.append(dot);}const name=document.createElement('span');name.textContent=value;b.append(name);return b;}
 function showOptions(){
  scentWrap.replaceChildren(...settings.scents.map((v,i)=>optionButton(v,selectedScent,['#c2f26b','#f1aacf','#b6cddd','#c9b0ee'][i%4])));
@@ -2736,20 +2740,67 @@ function showOptions(){
 }
 scentWrap.addEventListener('click',e=>{const b=e.target.closest('.grrr-option');if(!b)return;selectedScent=b.dataset.value;showOptions();});
 sizeWrap.addEventListener('click',e=>{const b=e.target.closest('.grrr-option');if(!b)return;selectedSize=b.dataset.value;showOptions();});
-function setTilt(x,y){tx=Math.max(-20,Math.min(20,x));ty=Math.max(-22,Math.min(22,y));turntable.style.setProperty('--tilt-x',tx+'deg');turntable.style.setProperty('--tilt-y',ty+'deg');turntable.style.setProperty('--tilt-z',(ty/10)+'deg');}
-$('grrr-reset-view').addEventListener('click',()=>setTilt(0,0));
-viewer.addEventListener('pointerdown',e=>{if(e.button!==0||!active)return;ptr={id:e.pointerId,x:e.clientX,y:e.clientY,tx,ty};viewer.classList.add('is-dragging');viewer.setPointerCapture(e.pointerId);});
-viewer.addEventListener('pointermove',e=>{if(!ptr||ptr.id!==e.pointerId)return;const dx=e.clientX-ptr.x,dy=e.clientY-ptr.y;setTilt(ptr.ty-dy*.22,ptr.tx+dx*.25);});
-function endDrag(e){if(ptr&&e.pointerId===ptr.id){ptr=null;viewer.classList.remove('is-dragging');}}
-viewer.addEventListener('pointerup',endDrag);viewer.addEventListener('pointercancel',endDrag);
-viewer.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')setTilt(tx,ty-5);else if(e.key==='ArrowRight')setTilt(tx,ty+5);else if(e.key==='ArrowUp')setTilt(tx-5,ty);else if(e.key==='ArrowDown')setTilt(tx+5,ty);else if(e.key.toLowerCase()==='r')setTilt(0,0);else return;e.preventDefault()});
+const framesPerRow=4;
+const frameCount=16;
+function renderAngle(next){
+ angle=next;
+ if(!sheet||!context)return;
+ const frame=(Math.round(angle)%frameCount+frameCount)%frameCount;
+ const w=canvas.width,h=canvas.height;
+ context.drawImage(sheet,(frame%framesPerRow)*w,Math.floor(frame/framesPerRow)*h,w,h,0,0,w,h);
+}
+function loadSpin(product){
+ sheet=null;
+ angle=0;
+ ptr=null;
+ viewer.classList.remove('is-dragging');
+ canvas.hidden=true;
+ img.hidden=false;
+ if(!context)return;
+ const source=new Image();
+ source.onload=()=>{
+  if(active!==product || viewer.dataset.spinRequest!==source.src)return;
+  sheet=source;
+  canvas.width=source.naturalWidth/framesPerRow;
+  canvas.height=source.naturalHeight/framesPerRow;
+  renderAngle(angle);
+  img.hidden=true;
+  canvas.hidden=false;
+ };
+ source.src=new URL('assets/spin/'+product.id+'.webp',document.baseURI).href;
+ viewer.dataset.spinRequest=source.src;
+}
+$('grrr-reset-view').addEventListener('click',()=>renderAngle(0));
+viewer.addEventListener('pointerdown',event=>{
+ if(event.button!==0||!active||ptr)return;
+ ptr={id:event.pointerId,x:event.clientX,angle,travel:Math.max(150,viewer.clientWidth*.75)};
+ viewer.classList.add('is-dragging');
+ viewer.setPointerCapture(event.pointerId);
+});
+viewer.addEventListener('pointermove',event=>{
+ if(ptr?.id!==event.pointerId)return;
+ renderAngle(ptr.angle+(event.clientX-ptr.x)*frameCount/ptr.travel);
+});
+function endDrag(event){
+ if(ptr?.id!==event.pointerId)return;
+ ptr=null;
+ viewer.classList.remove('is-dragging');
+}
+for(const event of ['pointerup','pointercancel','lostpointercapture'])viewer.addEventListener(event,endDrag);
+viewer.addEventListener('keydown',event=>{
+ if(event.key==='ArrowLeft')renderAngle(angle-1);
+ else if(event.key==='ArrowRight')renderAngle(angle+1);
+ else if(event.key.toLowerCase()==='r')renderAngle(0);
+ else return;
+ event.preventDefault();
+});
 window.GRRR_CONFIG_OPEN=(product)=>{
  active=product;const previous=choices[product.id]||{};
  selectedScent=previous.scent||'';selectedSize=product.category==='ring'?(previous.size||''):'';
  const gridImg=document.querySelector(`[data-media-id="product-${product.id}"]`);
  // Respect original images and edits already made through GRRR STUDIO.
  if(gridImg?.currentSrc)img.src=gridImg.currentSrc;
- setTilt(0,0);showOptions();
+ loadSpin(product);showOptions();
 };
 window.GRRR_CONFIG_ADD=()=>{
  if(!active)return;
