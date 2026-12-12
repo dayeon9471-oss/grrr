@@ -3005,24 +3005,22 @@ window.GRRR_CONFIG_STATE={get choices(){return choices},get settings(){return se
   function start(){
     if(playing||!imageReady())return;
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let grows=false;
-    if(!reduced){
-      if(firstGrowth){
-        grows=true;
-        firstGrowth=false;
-      } else if(pairedGrowth!==null){
-        grows=pairedGrowth;
-        pairedGrowth=null;
-      } else {
-        grows=Math.random()<.5;
-        pairedGrowth=!grows;
-      }
+    let grows;
+    if(firstGrowth){
+      grows=true;
+      firstGrowth=false;
+    } else if(pairedGrowth!==null){
+      grows=pairedGrowth;
+      pairedGrowth=null;
+    } else {
+      grows=Math.random()<.5;
+      pairedGrowth=!grows;
     }
     const duration=reduced?650:settings.duration;
     const intensity=reduced?1:settings.strength;
     const stageBox=stage.getBoundingClientRect();
-    const topClearance=stageBox.top-hero.getBoundingClientRect().top-8;
-    const maxStretch=Math.max(0,Math.min(.08+.02*intensity,topClearance/stageBox.height));
+    const topClearance=stageBox.top-hero.getBoundingClientRect().top+stageBox.height*.08;
+    const maxStretch=Math.max(0,Math.min(reduced?.09:.08+.02*intensity,topClearance/stageBox.height));
     playing=true;
     hit.setAttribute('aria-busy','true');
     draw(0,intensity);
