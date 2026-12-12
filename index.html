@@ -2835,7 +2835,7 @@ $('grrr-admin-apply').addEventListener('click',()=>{
  if(active){selectedScent=settings.scents.includes(selectedScent)?selectedScent:'';selectedSize=settings.sizes.includes(selectedSize)?selectedSize:'';showOptions()}
  $('grrr-admin-message').textContent='옵션 변경 완료. [HTML 내보내기]를 누르면 수정된 값이 파일에 포함돼.';
 });
-window.GRRR_CONFIG_STATE={get choices(){return choices},get settings(){return settings},setTilt};
+window.GRRR_CONFIG_STATE={get choices(){return choices},get settings(){return settings},renderAngle};
 })();
 </script>
 
