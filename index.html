@@ -1146,7 +1146,7 @@ body.grrr-editing .grrr-config-admin{display:flex}
 
 /* GRRR ORIGINAL PHOTO SOFT WIGGLE INTERACTION */
 .grrr-bite-stage{position:absolute;z-index:12;visibility:hidden;overflow:visible;pointer-events:none;transform:translateZ(0)}
-.grrr-bite-canvas{width:100%;height:100%;display:block;pointer-events:none;image-rendering:auto}
+.grrr-bite-canvas{width:100%;height:100%;display:block;pointer-events:none;image-rendering:auto;transform-origin:center bottom}
 .grrr-bite-canvas:not(.active){opacity:0}
 .grrr-bite-hit{position:absolute;z-index:2;left:0;top:0;width:100%;height:98%;cursor:pointer;border:0;background:transparent;padding:0;pointer-events:auto;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .grrr-bite-hit:focus-visible{outline:3px solid #111;outline-offset:0;border-radius:50%;clip-path:none}
@@ -1223,10 +1223,10 @@ body.grrr-editing .grrr-config-admin{display:flex}
   <main>
     <section class="hero" aria-label="GRRR main visual">
       <img class="hero-art" data-media-id="hero" data-media-label="메인 파리지옥 정원" src="assets/grrr_346221cffdc702.webp" alt="화이트 배경 위 형광 연두색과 핑크 포인트의 파리지옥 정원 오브제" data-grrr-original-photo="true" fetchpriority="high">
-      <div class="grrr-bite-stage" id="grrr-bite-stage" aria-label="입을 클릭하면 살짝 흔들리는 파리지옥">
+      <div class="grrr-bite-stage" id="grrr-bite-stage" aria-label="입을 클릭하면 위로 쑥 자라는 파리지옥">
         <canvas class="grrr-bite-canvas" id="grrr-bite-canvas" aria-hidden="true"></canvas>
-        <button type="button" class="grrr-bite-hit" id="grrr-bite-hit" aria-label="파리지옥 입 클릭하기. 열린 상태로 살짝 흔들립니다"></button>
-        <span class="grrr-bite-hint" id="grrr-bite-hint" aria-hidden="true">CLICK TO WIGGLE ✳</span>
+        <button type="button" class="grrr-bite-hit" id="grrr-bite-hit" aria-label="파리지옥 클릭하기. 위로 쑥 늘어났다가 제자리로 돌아옵니다"></button>
+        <span class="grrr-bite-hint" id="grrr-bite-hint" aria-hidden="true">CLICK TO GROW ✳</span>
         <span class="grrr-bite-sound" aria-hidden="true">grrr</span>
       </div>
       <nav class="collage-menu" aria-label="GRRR quick menu">
@@ -2939,11 +2939,11 @@ window.GRRR_CONFIG_STATE={get choices(){return choices},get settings(){return se
 </script>
 
 
-  <div class="grrr-bite-editor-panel" id="grrr-bite-editor-panel" aria-label="파리지옥 흔들림 편집">
-    <div class="grrr-bite-head"><h3>FLYTRAP SOFT WIGGLE</h3><button type="button" data-bite-close aria-label="닫기">×</button></div>
-    <p style="font-size:12px;margin:0;color:#666">입을 닫지 않고 원래 열린 형태를 유지하며 흔들립니다.</p>
-    <label>흔들리는 속도 <span data-bite-number="duration">1.45s</span><input type="range" data-bite-setting="duration" min="550" max="1900" step="50" value="1450"></label>
-    <label>흔들림 세기 <span data-bite-number="strength">조금 강하게</span><input type="range" data-bite-setting="strength" min="1" max="3" step="1" value="3"></label>
+  <div class="grrr-bite-editor-panel" id="grrr-bite-editor-panel" aria-label="파리지옥 늘어나는 효과 편집">
+    <div class="grrr-bite-head"><h3>FLYTRAP STRETCH</h3><button type="button" data-bite-close aria-label="닫기">×</button></div>
+    <p style="font-size:12px;margin:0;color:#666">파리지옥이 위로 두 번 늘어났다가 원래 모습으로 돌아옵니다.</p>
+    <label>움직이는 속도 <span data-bite-number="duration">1.45s</span><input type="range" data-bite-setting="duration" min="550" max="1900" step="50" value="1450"></label>
+    <label>늘어나는 정도 <span data-bite-number="strength">조금 강하게</span><input type="range" data-bite-setting="strength" min="1" max="3" step="1" value="3"></label>
     <button type="button" data-bite-test>애니메이션 미리보기</button>
   </div>
   <img src="assets/grrr-flytrap-mouth-wiggle-sprites.webp" id="grrr-bite-sheet" hidden aria-hidden="true" alt="">
@@ -2992,6 +2992,7 @@ window.GRRR_CONFIG_STATE={get choices(){return choices},get settings(){return se
     playing=false;
     cancelAnimationFrame(raf);
     canvas.classList.remove('active');
+    canvas.style.removeProperty('transform');
     hit.removeAttribute('aria-busy');
   }
   function start(){
@@ -3007,6 +3008,12 @@ window.GRRR_CONFIG_STATE={get choices(){return choices},get settings(){return se
       const progress=(now-begin)/duration;
       if(progress>=1){reset();return}
       draw(progress,intensity);
+      if(!reduced){
+        const first=progress<.42;
+        const segment=first?progress/.42:(progress-.42)/.58;
+        const stretch=Math.sin(Math.PI*segment)**2 * (first?.14:.24) * intensity/3;
+        canvas.style.transform=`scaleY(${1+stretch})`;
+      }
       raf=requestAnimationFrame(step);
     }
     raf=requestAnimationFrame(step);
@@ -3023,7 +3030,7 @@ window.GRRR_CONFIG_STATE={get choices(){return choices},get settings(){return se
   // An extra editor control for timing. Original GRRR editor still manages text via data-edit.
   const pane=d.getElementById('grrr-bite-editor-panel');
   const attachControls=()=>{const group=d.querySelector('.grrr-edit-buttons');if(!group||d.getElementById('grrr-bite-settings-btn'))return;
-    const btn=d.createElement('button');btn.type='button';btn.id='grrr-bite-settings-btn';btn.textContent='파리지옥 흔들림 인터랙션';group.append(btn);
+    const btn=d.createElement('button');btn.type='button';btn.id='grrr-bite-settings-btn';btn.textContent='파리지옥 늘어나는 효과';group.append(btn);
     btn.addEventListener('click',()=>{pane.classList.toggle('open');for(const k of Object.keys(settings)){const inp=pane.querySelector(`[data-bite-setting="${k}"]`);if(inp){inp.value=settings[k];inp.dispatchEvent(new Event('input'))}}});
   };
   const obs2=new MutationObserver(attachControls);obs2.observe(d.body,{childList:true,subtree:true});attachControls();
