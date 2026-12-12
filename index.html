@@ -2968,6 +2968,7 @@ window.GRRR_CONFIG_STATE={get choices(){return choices},get settings(){return se
   canvas.width=w;canvas.height=h;
   const imageReady=()=>sheet.complete&&sheet.naturalWidth>0;
   let playing=false,raf=0,ready=false;
+  let firstGrowth=true, pairedGrowth=false;
   function position(){
     const url=photo.getAttribute('src')||'';if(!url.includes(originalPhoto) && !(photo.dataset.grrrOriginalPhoto==='true' && url.startsWith('data:image/'))){stage.style.visibility='hidden';return}
     const r=photo.getBoundingClientRect();if(!r.width||!r.height)return;
@@ -3004,7 +3005,19 @@ window.GRRR_CONFIG_STATE={get choices(){return choices},get settings(){return se
   function start(){
     if(playing||!imageReady())return;
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const grows=!reduced&&Math.random()<.5;
+    let grows=false;
+    if(!reduced){
+      if(firstGrowth){
+        grows=true;
+        firstGrowth=false;
+      } else if(pairedGrowth!==null){
+        grows=pairedGrowth;
+        pairedGrowth=null;
+      } else {
+        grows=Math.random()<.5;
+        pairedGrowth=!grows;
+      }
+    }
     const duration=reduced?650:settings.duration;
     const intensity=reduced?1:settings.strength;
     playing=true;
@@ -3015,9 +3028,10 @@ window.GRRR_CONFIG_STATE={get choices(){return choices},get settings(){return se
       const progress=(now-begin)/duration;
       if(progress>=1){reset();return}
       if(grows){
-        const peak=progress<.42;
-        const phase=peak?progress/.42:(progress-.42)/.58;
-        const amount=Math.sin(Math.PI*phase)**2*(peak?.14:.24)*intensity/3;
+        const stretchIn=Math.min(1,progress/.26);
+        const settle=Math.max(0,(progress-.43)/.57);
+        const height=(1-(1-stretchIn)**3)*(1-settle**2*(3-2*settle));
+        const amount=height*(.24+.065*intensity);
         canvas.style.transform=`scaleY(${1+amount})`;
       } else {
         draw(progress,intensity);
