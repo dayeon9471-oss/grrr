@@ -1177,8 +1177,14 @@ body.grrr-editing .grrr-config-admin{display:flex}
 
 </style>
 <style id="grrr-public-controls">
+  #grrr-bite-sheet[hidden],
+  #grrr-bgm-settings[hidden] { display: none !important; }
+  button.last-sprout { padding: 0; border: 0; background: transparent; cursor: pointer; }
+  button.last-sprout img { display: block; width: 100%; transform-origin: 46% 63%; }
+  button.last-sprout:focus-visible { outline: 3px solid #111; outline-offset: -4px; }
   html:not(.grrr-studio) #grrr-editor-shell,
-  html:not(.grrr-studio) #grrr-bgm-edit-toggle {
+  html:not(.grrr-studio) #grrr-bgm-edit-toggle,
+  html:not(.grrr-studio) #grrr-bgm-settings {
     display: none !important;
   }
 </style>
@@ -1452,7 +1458,7 @@ body.grrr-editing .grrr-config-admin{display:flex}
 </section>
 <dialog class="grrr-peek-lightbox" id="grrr-peek-lightbox" aria-label="선택한 GRRR 이미지 원본 보기"><button type="button" class="grrr-peek-lightbox-close">CLOSE ✕</button><span class="grrr-peek-lightbox-label">GRRR / FULL IMAGE</span><div class="grrr-peek-lightbox-inner"><img alt="선택한 GRRR 사진 전체"></div></dialog>
 
-    <section class="last-word" aria-label="Closing message"><div class="last-pill">✳ &nbsp; A LITTLE WEIRD IS GOOD &nbsp; ✳</div><h2>GET A LITTLE<br><em>GRRR</em> IN YOUR DAY.</h2><a href="#top" class="back-top">BACK TO TOP ↑</a><img class="last-sprout" data-media-id="last-sprout" data-media-label="하단 파리지옥 오브제" src="assets/grrr_d5da68862d5735.png" alt="" aria-hidden="true"></section>
+    <section class="last-word" aria-label="Closing message"><div class="last-pill">✳ &nbsp; A LITTLE WEIRD IS GOOD &nbsp; ✳</div><h2>GET A LITTLE<br><em>GRRR</em> IN YOUR DAY.</h2><a href="#top" class="back-top">BACK TO TOP ↑</a><button type="button" class="last-sprout" aria-label="하단 파리지옥 움직이기"><img data-media-id="last-sprout" data-media-label="하단 파리지옥 오브제" src="assets/grrr_d5da68862d5735.png" alt=""></button></section>
   </main>
 
   <footer class="footer"><div class="footer-top"><a href="#top"><img src="assets/grrr_b22fdc21f7153f.png" alt="GRRR" data-media-id="grrr-logo" data-media-label="GRRR 로고"></a><p>Bite the Bad, Breathe the Good.<br>SCENT JEWELRY FOR YOUR LITTLE ESCAPE.</p><nav aria-label="Footer navigation"><a href="#collection">SHOP</a><a href="about.html">ABOUT</a><a href="#scent">SCENT</a><a href="#archive">ARCHIVE</a><a href="#top">TOP ↑</a></nav></div><div class="footer-bottom"><span>© GRRR. BRAND EXPERIENCE PROTOTYPE.</span><span>ORGANIC · PLAYFUL · SURREAL</span></div></footer>
@@ -3037,6 +3043,31 @@ window.GRRR_CONFIG_STATE={get choices(){return choices},get settings(){return se
   window.GRRR_BITE={play:start,settings,position,reset};
 })();
 
+</script>
+<script id="grrr-closing-sprout-motion">
+(() => {
+  const trigger = document.querySelector('button.last-sprout');
+  const plant = trigger.querySelector('img');
+  const stretch = [
+    { transform: 'scaleY(1)' },
+    { transform: 'scaleY(1.25)', offset: .24 },
+    { transform: 'scaleY(.97)', offset: .55 },
+    { transform: 'scaleY(1.04)', offset: .73 },
+    { transform: 'scaleY(1)' }
+  ];
+  const wiggle = [0,-4,4,-2,1,0].map(degrees => ({ transform: `rotate(${degrees}deg)` }));
+  let motion;
+  trigger.addEventListener('click', () => {
+    if(document.body.classList.contains('grrr-editing')) return;
+    motion?.cancel();
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const grows = Math.random() < .5;
+    motion = plant.animate(grows ? stretch : wiggle, {
+      duration: grows ? 850 : 680,
+      easing: 'ease-in-out'
+    });
+  });
+})();
 </script>
 </body>
 </html>
