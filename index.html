@@ -317,6 +317,14 @@ body, button, input, textarea {
   object-fit: contain;
   transform: none !important;
 }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .product .product-visual img {
+    transition: scale .28s ease-out;
+  }
+  .product:hover .product-visual img {
+    scale: 1.055;
+  }
+}
 .product .product-meta {
   height: 69px;
   min-height: 69px;
