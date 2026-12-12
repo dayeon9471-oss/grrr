@@ -1173,6 +1173,17 @@ body.grrr-editing .grrr-config-admin{display:flex}
 .grrr-bite-editor-panel button{background:#c2f26b;border:1px solid #161616;border-radius:9px;padding:9px;font-weight:700}
 
 </style>
+<style id="grrr-public-controls">
+  html:not(.grrr-studio) #grrr-editor-shell,
+  html:not(.grrr-studio) #grrr-bgm-edit-toggle {
+    display: none !important;
+  }
+</style>
+<script>
+  if (new URLSearchParams(location.search).get('edit') === '1') {
+    document.documentElement.classList.add('grrr-studio');
+  }
+</script>
 </head>
 <body data-edit-scope="grrr-home-studio-v1">
 
