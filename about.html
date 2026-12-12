@@ -895,6 +895,17 @@ button,a,[role="button"],label {cursor:pointer}
   .grrr-scroll-fade { opacity: 1; filter: none; translate: none; transition: none; }
 }
 </style>
+<style id="grrr-public-controls">
+  html:not(.grrr-studio) #grrr-editor-shell,
+  html:not(.grrr-studio) #grrr-bgm-edit-toggle {
+    display: none !important;
+  }
+</style>
+<script>
+  if (new URLSearchParams(location.search).get('edit') === '1') {
+    document.documentElement.classList.add('grrr-studio');
+  }
+</script>
 </head>
 <body class="about-page" data-edit-scope="grrr-about-studio-v1">
   <header class="ab-header">
